@@ -376,7 +376,7 @@ if ($('#composer-form')) {
     if ($('#pref-amt-tools-enabled')) $('#pref-amt-tools-enabled').checked = Boolean(prefs.amtToolsEnabled);
     if ($('#pref-notify-complete')) $('#pref-notify-complete').checked = Boolean(prefs.notifyOnComplete);
     if ($('#pref-permission-mode')) $('#pref-permission-mode').value = prefs.permissionMode || 'moderate';
-    const labels = { restrictive: 'Restrictive', moderate: 'Moderate', yolo: 'YOLO' };
+    const labels = { inherit: 'Inherit', restrictive: 'Restrictive', moderate: 'Moderate', yolo: 'YOLO' };
     if ($('#permission-pill')) $('#permission-pill').textContent = labels[prefs.permissionMode] || labels.moderate;
     if ($('#permission-note')) $('#permission-note').textContent = `${labels[prefs.permissionMode] || labels.moderate} permissions`;
   }

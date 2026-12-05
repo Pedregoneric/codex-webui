@@ -59,6 +59,11 @@ test('validated permission presets map to native Codex approval and sandbox poli
   assert.match(server, /type: 'dangerFullAccess'/);
 });
 
+test('permission mode "inherit" leaves approval and sandbox to config.toml', () => {
+  assert.match(server, /if \(value === 'inherit'\) return null/);
+  assert.match(server, /\.\.\.\(permissions \? \{/);
+});
+
 test('optimistic user messages survive history resync until disk catches up', () => {
   assert.match(app, /optimisticUsers/);
   assert.match(app, /function pruneOptimisticUsers/);
