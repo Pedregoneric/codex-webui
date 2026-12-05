@@ -179,6 +179,9 @@ const GALLERY_TYPES = new Map([
 ]);
 
 function permissionPreset(value, cwd) {
+  // 'inherit' => send no policy and let app-server apply config.toml
+  // (approval_policy / sandbox_mode).
+  if (value === 'inherit') return null;
   if (value === 'restrictive') {
     return { approvalPolicy: 'untrusted', sandboxPolicy: { type: 'readOnly', networkAccess: false } };
   }
@@ -574,11 +577,13 @@ async function api(req, res, pathname) {
     const result = await bridge.request('thread/start', {
       cwd,
       model: body.model || null,
-      approvalPolicy: permissions.approvalPolicy,
-      approvalsReviewer: 'user',
-      sandbox: permissions.sandboxPolicy.type === 'dangerFullAccess'
-        ? 'danger-full-access'
-        : permissions.sandboxPolicy.type === 'workspaceWrite' ? 'workspace-write' : 'read-only',
+      ...(permissions ? {
+        approvalPolicy: permissions.approvalPolicy,
+        approvalsReviewer: 'user',
+        sandbox: permissions.sandboxPolicy.type === 'dangerFullAccess'
+          ? 'danger-full-access'
+          : permissions.sandboxPolicy.type === 'workspaceWrite' ? 'workspace-write' : 'read-only',
+      } : {}),
       personality: body.personality || null,
     });
     return json(res, 201, result);
@@ -661,9 +666,11 @@ async function api(req, res, pathname) {
       threadId,
       input,
       cwd,
-      approvalPolicy: permissions.approvalPolicy,
-      approvalsReviewer: 'user',
-      sandboxPolicy: permissions.sandboxPolicy,
+      ...(permissions ? {
+        approvalPolicy: permissions.approvalPolicy,
+        approvalsReviewer: 'user',
+        sandboxPolicy: permissions.sandboxPolicy,
+      } : {}),
       effort: body.effort || null,
     });
     bridge.activeThreads.set(threadId, {
